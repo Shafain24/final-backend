@@ -133,11 +133,13 @@ export const createEmployee = async (req, res, next) => {
       return errorResponse(res, 'Email already registered', 400);
     }
 
-    // Insert user
+    const now = new Date();
+
+    // Insert user with created_at and updated_at
     const { rows: userRows } = await client.query(
-      `INSERT INTO users (name,email,password,role)
-       VALUES ($1,$2,$3,'employee') RETURNING id`,
-      [name, email, password]
+      `INSERT INTO users (name, email, password, role, created_at, updated_at)
+       VALUES ($1, $2, $3, 'employee', $4, $5) RETURNING id`,
+      [name, email, password, now, now]
     );
     const userId = userRows[0].id;
 
@@ -147,11 +149,11 @@ export const createEmployee = async (req, res, next) => {
       photoPath = `/uploads/employee-photos/${req.file.filename}`;
     }
 
-    // Insert employee
+    // Insert employee with created_at and updated_at
     const { rows: empRows } = await client.query(
       `INSERT INTO employees 
-       (user_id, employee_code, department_id, position, salary, join_date, phone, address, photo, status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'active') RETURNING *`,
+       (user_id, employee_code, department_id, position, salary, join_date, phone, address, photo, status, created_at, updated_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'active', NOW(), NOW()) RETURNING *`,
       [userId, employeeCode, departmentId || null, position, salary || null, joinDate, phone, address, photoPath]
     );
 
